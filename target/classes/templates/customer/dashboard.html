@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}">
+</head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'My Dashboard')}">
+<th:block th:fragment="content">
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div style="background:linear-gradient(135deg,#1E3A8A,#2563EB,#06B6D4);border-radius:20px;padding:2rem;color:#fff;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);"></div>
+            <div style="position:absolute;bottom:-70px;left:30px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.04);"></div>
+            <h5 style="font-weight:700;opacity:.8;margin-bottom:.3rem;">Welcome back,</h5>
+            <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.4rem;" th:text="${customer != null ? customer.fullName : 'Customer'}">Customer</h2>
+            <p style="opacity:.7;font-size:.87rem;margin-bottom:1.2rem;">Customer ID: <span style="font-weight:600;" th:text="${customer != null ? customer.customerId : '-'}">-</span></p>
+            <div class="d-flex gap-3 flex-wrap">
+                <a th:href="@{/customer/transfer}" style="background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1.2rem;border-radius:10px;text-decoration:none;font-size:.85rem;font-weight:600;"><i class="fas fa-paper-plane me-2"></i>Transfer Money</a>
+                <a th:href="@{/customer/loans}" style="background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1.2rem;border-radius:10px;text-decoration:none;font-size:.85rem;font-weight:600;"><i class="fas fa-hand-holding-usd me-2"></i>Apply for Loan</a>
+                <a th:href="@{/customer/cards}" style="background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1.2rem;border-radius:10px;text-decoration:none;font-size:.85rem;font-weight:600;"><i class="fas fa-credit-card me-2"></i>Manage Cards</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-4 mb-4">
+    <div th:each="acc : ${accounts}" class="col-md-6 col-lg-4">
+        <div class="account-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;position:relative;z-index:1;">
+                <div>
+                    <div style="font-size:.75rem;opacity:.7;font-weight:500;text-transform:uppercase;letter-spacing:.8px;" th:text="${acc.accountType} + ' ACCOUNT'">SAVINGS ACCOUNT</div>
+                    <div style="font-size:.85rem;opacity:.6;font-family:monospace;margin-top:.3rem;" th:text="${#strings.substring(acc.accountNumber,0,4) + ' **** **** ' + #strings.substring(acc.accountNumber,12)}"></div>
+                </div>
+                <div style="font-size:1.5rem;opacity:.6;"><i class="fas fa-university"></i></div>
+            </div>
+            <div style="position:relative;z-index:1;">
+                <div style="font-size:.75rem;opacity:.7;text-transform:uppercase;letter-spacing:.6px;">Available Balance</div>
+                <div style="font-size:2rem;font-weight:800;margin-top:.2rem;">&#x20B9;<span th:text="${#numbers.formatDecimal(acc.balance, 0, 'COMMA', 2, 'POINT')}"></span></div>
+                <div style="margin-top:.8rem;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:.8rem;opacity:.7;">Opened: <span th:text="${#temporals.format(acc.openingDate,'dd MMM yyyy')}"></span></span>
+                    <span style="font-size:.75rem;background:rgba(255,255,255,.2);padding:.2rem .7rem;border-radius:20px;" th:text="${acc.status}">ACTIVE</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4" th:if="${accounts == null or accounts.empty}">
+        <div class="data-table-card p-4 text-center">
+            <i class="fas fa-university text-muted" style="font-size:2rem;"></i>
+            <p class="text-muted mt-2">No accounts found. Contact your branch to open an account.</p>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="data-table-card">
+            <div class="card-header-custom"><h6><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6></div>
+            <div class="p-3">
+                <div class="row g-3">
+                    <div class="col-6"><a th:href="@{/customer/transfer}" class="d-flex flex-column align-items-center p-3 text-decoration-none" style="background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;transition:all .2s;"><i class="fas fa-paper-plane" style="font-size:1.4rem;color:#2563EB;"></i><span style="font-size:.8rem;font-weight:600;color:#374151;margin-top:.5rem;">Transfer</span></a></div>
+                    <div class="col-6"><a th:href="@{/customer/transactions}" class="d-flex flex-column align-items-center p-3 text-decoration-none" style="background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;"><i class="fas fa-list-alt" style="font-size:1.4rem;color:#10B981;"></i><span style="font-size:.8rem;font-weight:600;color:#374151;margin-top:.5rem;">History</span></a></div>
+                    <div class="col-6"><a th:href="@{/customer/loans}" class="d-flex flex-column align-items-center p-3 text-decoration-none" style="background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;"><i class="fas fa-hand-holding-usd" style="font-size:1.4rem;color:#F59E0B;"></i><span style="font-size:.8rem;font-weight:600;color:#374151;margin-top:.5rem;">Loan</span></a></div>
+                    <div class="col-6"><a th:href="@{/customer/beneficiaries}" class="d-flex flex-column align-items-center p-3 text-decoration-none" style="background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;"><i class="fas fa-address-book" style="font-size:1.4rem;color:#06B6D4;"></i><span style="font-size:.8rem;font-weight:600;color:#374151;margin-top:.5rem;">Beneficiaries</span></a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="data-table-card">
+            <div class="card-header-custom"><h6><i class="fas fa-id-card me-2 text-primary"></i>KYC Status</h6></div>
+            <div class="p-4 text-center">
+                <div th:if="${customer != null}">
+                    <div style="font-size:3rem;margin-bottom:1rem;">
+                        <i class="fas fa-check-circle text-success" th:if="${customer.kycStatus.name() == 'VERIFIED'}"></i>
+                        <i class="fas fa-clock text-warning" th:if="${customer.kycStatus.name() == 'PENDING'}"></i>
+                        <i class="fas fa-times-circle text-danger" th:if="${customer.kycStatus.name() == 'REJECTED'}"></i>
+                    </div>
+                    <h5 style="font-weight:700;" th:text="${customer.kycStatus}">PENDING</h5>
+                    <p style="color:#64748b;font-size:.85rem;" th:if="${customer.kycStatus.name() == 'VERIFIED'}">Your identity has been verified. All services are available.</p>
+                    <p style="color:#64748b;font-size:.85rem;" th:if="${customer.kycStatus.name() == 'PENDING'}">Your KYC is under review. Please wait for verification.</p>
+                    <p style="color:#64748b;font-size:.85rem;" th:if="${customer.kycStatus.name() == 'REJECTED'}">KYC rejected. Please visit your branch with updated documents.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}">
+</head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'Employee Dashboard')}">
+<th:block th:fragment="content">
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card gradient-blue">
+            <div class="stat-icon"><i class="fas fa-id-card"></i></div>
+            <div class="stat-value" th:text="${pendingKyc}">0</div>
+            <div class="stat-label">Pending KYC Verifications</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card gradient-orange">
+            <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="stat-value" th:text="${pendingLoans}">0</div>
+            <div class="stat-label">Pending Loan Applications</div>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="data-table-card">
+            <div class="card-header-custom"><h6><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6></div>
+            <div class="p-3 d-grid gap-2">
+                <a th:href="@{/employee/kyc}" class="btn btn-primary-custom text-start"><i class="fas fa-id-card me-2"></i>Process KYC Verifications</a>
+                <a th:href="@{/employee/loans}" class="btn btn-outline-warning text-start" style="border-radius:8px;font-weight:600;font-size:.85rem;"><i class="fas fa-file-alt me-2"></i>Review Loan Applications</a>
+            </div>
+        </div>
+    </div>
+</div>
+</th:block>
+</div>
+</body>
+</html>

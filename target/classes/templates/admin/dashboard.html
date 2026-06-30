@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}"></head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'Admin Dashboard')}">
+<th:block th:fragment="content">
+
+<!-- ── Top KPI Cards ── -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card gradient-blue">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" th:text="${stats.totalCustomers}">0</div>
+            <div class="stat-label">Total Customers</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card gradient-cyan">
+            <div class="stat-icon"><i class="fas fa-university"></i></div>
+            <div class="stat-value" th:text="${stats.totalAccounts}">0</div>
+            <div class="stat-label">Total Accounts</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card gradient-green">
+            <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+            <div class="stat-value" th:text="${stats.totalTransactions}">0</div>
+            <div class="stat-label">Total Transactions</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card gradient-orange">
+            <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="stat-value" th:text="${stats.pendingLoans}">0</div>
+            <div class="stat-label">Pending Loans</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Secondary Stats ── -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:44px;height:44px;border-radius:12px;background:#dbeafe;display:flex;align-items:center;justify-content:center;color:#1e40af;font-size:1.1rem;"><i class="fas fa-user-tie"></i></div>
+                <div>
+                    <div style="font-size:1.4rem;font-weight:800;color:#1e293b;" th:text="${stats.totalEmployees}">0</div>
+                    <div style="font-size:.8rem;color:#64748b;">Total Employees</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:44px;height:44px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;color:#166534;font-size:1.1rem;"><i class="fas fa-building"></i></div>
+                <div>
+                    <div style="font-size:1.4rem;font-weight:800;color:#1e293b;" th:text="${stats.totalBranches}">0</div>
+                    <div style="font-size:.8rem;color:#64748b;">Branches</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:44px;height:44px;border-radius:12px;background:#fef9c3;display:flex;align-items:center;justify-content:center;color:#854d0e;font-size:1.1rem;"><i class="fas fa-rupee-sign"></i></div>
+                <div>
+                    <div style="font-size:1rem;font-weight:800;color:#1e293b;">&#x20B9;<span th:text="${#numbers.formatDecimal(stats.totalDeposits, 0, 'COMMA', 2, 'POINT')}">0</span></div>
+                    <div style="font-size:.8rem;color:#64748b;">Total Deposits</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:44px;height:44px;border-radius:12px;background:#fee2e2;display:flex;align-items:center;justify-content:center;color:#991b1b;font-size:1.1rem;"><i class="fas fa-id-card"></i></div>
+                <div>
+                    <div style="font-size:1.4rem;font-weight:800;color:#1e293b;" th:text="${pendingKyc}">0</div>
+                    <div style="font-size:.8rem;color:#64748b;">Pending KYC</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Charts + Quick Actions ── -->
+<div class="row g-4 mb-4">
+    <!-- Transaction Chart -->
+    <div class="col-lg-8">
+        <div class="data-table-card">
+            <div class="card-header-custom">
+                <h6><i class="fas fa-chart-bar me-2 text-primary"></i>Transaction Volume — Last 7 Days</h6>
+                <span style="font-size:.75rem;color:#64748b;" th:text="'Today: ' + ${stats.todayTransactions} + ' txns'"></span>
+            </div>
+            <div class="p-3">
+                <canvas id="txnChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="data-table-card h-100">
+            <div class="card-header-custom"><h6><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6></div>
+            <div class="p-3">
+                <div class="d-grid gap-2">
+                    <a th:href="@{/admin/customers}" class="btn btn-primary-custom text-start"><i class="fas fa-user-plus me-2"></i>Manage Customers</a>
+                    <a th:href="@{/admin/accounts}" class="btn btn-outline-primary text-start" style="border-radius:8px;font-size:.85rem;font-weight:600;"><i class="fas fa-university me-2"></i>Manage Accounts</a>
+                    <a th:href="@{/admin/loans}" class="btn btn-outline-warning text-start" style="border-radius:8px;font-size:.85rem;font-weight:600;"><i class="fas fa-file-alt me-2"></i>Pending Loans <span class="badge bg-warning text-dark ms-1" th:text="${stats.pendingLoans}"></span></a>
+                    <a th:href="@{/admin/employees}" class="btn btn-outline-success text-start" style="border-radius:8px;font-size:.85rem;font-weight:600;"><i class="fas fa-user-tie me-2"></i>Manage Employees</a>
+                    <a th:href="@{/admin/branches}" class="btn btn-outline-secondary text-start" style="border-radius:8px;font-size:.85rem;font-weight:600;"><i class="fas fa-building me-2"></i>Manage Branches</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Recent Transactions + Loan Status Breakdown ── -->
+<div class="row g-4">
+    <!-- Recent Transactions -->
+    <div class="col-lg-7">
+        <div class="data-table-card">
+            <div class="card-header-custom">
+                <h6><i class="fas fa-history me-2 text-primary"></i>Recent Transactions</h6>
+                <a th:href="@{/admin/transactions}" style="font-size:.78rem;color:#2563eb;text-decoration:none;font-weight:600;">View All →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Txn ID</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${recentTransactions}">
+                        <td><code style="font-size:.75rem;" th:text="${t.transactionId}"></code></td>
+                        <td><span style="font-size:.75rem;background:#dbeafe;color:#1e40af;padding:.2rem .5rem;border-radius:6px;font-weight:600;" th:text="${t.transactionType}"></span></td>
+                        <td><strong>&#x20B9;<span th:text="${#numbers.formatDecimal(t.amount,0,'COMMA',2,'POINT')}"></span></strong></td>
+                        <td style="font-size:.78rem;color:#64748b;" th:text="${#temporals.format(t.transactionDate,'dd MMM, HH:mm')}"></td>
+                        <td><span class="badge-status badge-active" th:if="${t.status.name()=='SUCCESS'}">Success</span>
+                            <span class="badge-status badge-rejected" th:if="${t.status.name()=='FAILED'}">Failed</span>
+                            <span class="badge-status badge-pending" th:if="${t.status.name()=='PENDING'}">Pending</span></td>
+                    </tr>
+                    <tr th:if="${recentTransactions.empty}"><td colspan="5" class="text-center py-4 text-muted">No transactions yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Status Breakdown -->
+    <div class="col-lg-5">
+        <div class="data-table-card">
+            <div class="card-header-custom">
+                <h6><i class="fas fa-chart-pie me-2 text-primary"></i>Loan Status Overview</h6>
+            </div>
+            <div class="p-3">
+                <canvas id="loanChart" height="200"></canvas>
+            </div>
+            <div class="px-3 pb-3">
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div style="font-size:1.2rem;font-weight:800;color:#f59e0b;" th:text="${loanStats.pending}">0</div>
+                        <div style="font-size:.72rem;color:#64748b;">Pending</div>
+                    </div>
+                    <div class="col-4">
+                        <div style="font-size:1.2rem;font-weight:800;color:#10b981;" th:text="${loanStats.approved}">0</div>
+                        <div style="font-size:.72rem;color:#64748b;">Approved</div>
+                    </div>
+                    <div class="col-4">
+                        <div style="font-size:1.2rem;font-weight:800;color:#ef4444;" th:text="${loanStats.rejected}">0</div>
+                        <div style="font-size:.72rem;color:#64748b;">Rejected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── Transaction bar chart (last 7 days labels from server) ──
+const txnLabels = /*[[${txnChartLabels}]]*/ ['Day1'];
+const txnData   = /*[[${txnChartData}]]*/ [0];
+new Chart(document.getElementById('txnChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: txnLabels,
+        datasets: [{
+            label: 'Transactions',
+            data: txnData,
+            backgroundColor: 'rgba(37,99,235,0.15)',
+            borderColor: '#2563EB',
+            borderWidth: 2, borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// ── Loan doughnut chart ──
+const loanPending  = /*[[${loanStats.pending}]]*/ 0;
+const loanApproved = /*[[${loanStats.approved}]]*/ 0;
+const loanRejected = /*[[${loanStats.rejected}]]*/ 0;
+const loanActive   = /*[[${loanStats.active}]]*/ 0;
+new Chart(document.getElementById('loanChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Pending', 'Approved', 'Rejected', 'Active'],
+        datasets: [{
+            data: [loanPending, loanApproved, loanRejected, loanActive],
+            backgroundColor: ['#fef08a','#86efac','#fca5a5','#93c5fd'],
+            borderColor:     ['#f59e0b','#10b981','#ef4444','#2563eb'],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } },
+        cutout: '65%'
+    }
+});
+</script>
+
+</th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Register - SmartBank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <style>
+        body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#1E3A8A 0%,#2563EB 60%,#06B6D4 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+        .register-card{background:#fff;border-radius:20px;padding:2.5rem;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+        .register-header{text-align:center;margin-bottom:2rem;}
+        .register-header .logo-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#2563EB,#1E3A8A);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;font-weight:800;margin:0 auto .8rem;}
+        .register-header h2{font-size:1.6rem;font-weight:800;color:#1e293b;}
+        .register-header p{color:#64748b;font-size:.87rem;}
+        .form-label{font-size:.8rem;font-weight:600;color:#374151;}
+        .form-control,.form-select{border-radius:8px;border:1.5px solid #e2e8f0;font-size:.875rem;padding:.55rem .875rem;}
+        .form-control:focus,.form-select:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+        .btn-register{background:linear-gradient(135deg,#2563EB,#1E3A8A);border:none;color:#fff;width:100%;padding:.75rem;border-radius:10px;font-weight:700;font-size:.93rem;margin-top:.5rem;}
+        .section-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#94a3b8;margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid #f1f5f9;}
+    </style>
+</head>
+<body>
+<div class="register-card">
+    <div class="register-header">
+        <div class="logo-icon">SB</div>
+        <h2>Create Account</h2>
+        <p>Join SmartBank — open your account in minutes</p>
+    </div>
+    <div th:if="${error}" class="alert alert-danger py-2 mb-3" style="border-radius:8px;font-size:.83rem;"><i class="fas fa-exclamation-circle me-1"></i><span th:text="${error}"></span></div>
+    <form th:action="@{/auth/register}" method="post" th:object="${registration}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <div class="section-title">Personal Information</div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" th:field="*{fullName}" placeholder="Rahul Sharma" required/>
+                <div class="text-danger" style="font-size:.75rem;" th:errors="*{fullName}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" th:field="*{email}" placeholder="rahul@example.com" required/>
+                <div class="text-danger" style="font-size:.75rem;" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Mobile Number *</label>
+                <input type="tel" class="form-control" th:field="*{mobileNumber}" placeholder="9876543210" required/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Gender</label>
+                <select class="form-select" th:field="*{gender}">
+                    <option value="">Select gender</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Date of Birth</label>
+                <input type="date" class="form-control" th:field="*{dateOfBirth}"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">PAN Number</label>
+                <input type="text" class="form-control" th:field="*{panNumber}" placeholder="ABCDE1234F"/>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Aadhaar Number</label>
+                <input type="text" class="form-control" th:field="*{aadhaarNumber}" placeholder="123456789012"/>
+            </div>
+        </div>
+        <div class="section-title">Address</div>
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <label class="form-label">Address</label>
+                <input type="text" class="form-control" th:field="*{address}" placeholder="House No, Street"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" th:field="*{city}" placeholder="City"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">State</label>
+                <input type="text" class="form-control" th:field="*{state}" placeholder="State"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Pincode</label>
+                <input type="text" class="form-control" th:field="*{pincode}" placeholder="110001"/>
+            </div>
+        </div>
+        <div class="section-title">Login Credentials</div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">Username *</label>
+                <input type="text" class="form-control" th:field="*{username}" placeholder="rahul123" required/>
+                <div class="text-danger" style="font-size:.75rem;" th:errors="*{username}"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Password *</label>
+                <input type="password" class="form-control" th:field="*{password}" placeholder="Min. 6 characters" required/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Confirm Password *</label>
+                <input type="password" class="form-control" th:field="*{confirmPassword}" placeholder="Repeat password" required/>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-register">Create Account <i class="fas fa-arrow-right ms-1"></i></button>
+        <p class="text-center mt-3" style="font-size:.85rem;color:#64748b;">Already have an account? <a th:href="@{/auth/login}" style="color:#2563EB;font-weight:600;text-decoration:none;">Sign in</a></p>
+    </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

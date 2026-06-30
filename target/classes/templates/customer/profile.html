@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}">
+</head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'My Profile')}">
+<th:block th:fragment="content">
+<div class="row g-4" th:if="${customer != null}">
+    <div class="col-lg-4">
+        <div class="form-card text-center">
+            <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#06B6D4);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2.2rem;font-weight:800;color:#fff;" th:text="${#strings.substring(customer.fullName,0,1).toUpperCase()}"></div>
+            <h5 style="font-weight:800;" th:text="${customer.fullName}"></h5>
+            <p style="color:#64748b;font-size:.85rem;" th:text="${customer.email}"></p>
+            <span class="badge-status badge-verified" th:if="${customer.kycStatus.name() == 'VERIFIED'}">KYC Verified</span>
+            <span class="badge-status badge-pending" th:if="${customer.kycStatus.name() == 'PENDING'}">KYC Pending</span>
+            <span class="badge-status badge-rejected" th:if="${customer.kycStatus.name() == 'REJECTED'}">KYC Rejected</span>
+            <hr class="my-3"/>
+            <div style="text-align:left;font-size:.85rem;">
+                <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;">Customer ID</span><strong th:text="${customer.customerId}"></strong></div>
+                <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;">Mobile</span><strong th:text="${customer.mobileNumber}"></strong></div>
+                <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;">Gender</span><strong th:text="${customer.gender}"></strong></div>
+                <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;">DOB</span><strong th:text="${customer.dateOfBirth != null ? #temporals.format(customer.dateOfBirth,'dd MMM yyyy') : '-'}"></strong></div>
+                <div style="display:flex;justify-content:space-between;padding:.4rem 0;"><span style="color:#64748b;">Member Since</span><strong th:text="${#temporals.format(customer.createdAt,'MMM yyyy')}"></strong></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h6 style="font-weight:700;margin-bottom:1.5rem;"><i class="fas fa-id-card me-2 text-primary"></i>Personal Information</h6>
+            <div class="row g-3">
+                <div class="col-md-6"><div class="fw-600 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;">PAN Number</div><div style="font-size:.9rem;margin-top:.2rem;" th:text="${customer.panNumber ?: 'Not provided'}"></div></div>
+                <div class="col-md-6"><div class="fw-600 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;">Aadhaar</div><div style="font-size:.9rem;margin-top:.2rem;" th:text="${customer.aadhaarNumber != null ? #strings.substring(customer.aadhaarNumber,0,4) + ' **** ' + #strings.substring(customer.aadhaarNumber,8) : 'Not provided'}"></div></div>
+                <div class="col-12"><div class="fw-600 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;">Address</div><div style="font-size:.9rem;margin-top:.2rem;" th:text="${customer.address + ', ' + customer.city + ', ' + customer.state + ' - ' + customer.pincode}"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+</th:block>
+</div>
+</body>
+</html>

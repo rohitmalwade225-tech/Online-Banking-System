@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}">
+</head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'Transaction History')}">
+<th:block th:fragment="content">
+
+  <!-- Account selector + Export buttons -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+
+    <!-- Account selector -->
+    <form method="get" action="/customer/transactions" class="d-flex align-items-center gap-2">
+      <label for="accountSelect" class="form-label mb-0 fw-600 text-sm">Account:</label>
+      <select id="accountSelect" name="accountNumber" class="form-select form-select-sm"
+              style="min-width:200px;" onchange="this.form.submit()">
+        <option th:each="a : ${accounts}"
+                th:value="${a.accountNumber}"
+                th:text="${a.accountNumber + ' (' + a.accountType + ')'}"
+                th:selected="${selectedAccount != null and selectedAccount.accountNumber == a.accountNumber}">
+        </option>
+      </select>
+    </form>
+
+    <!-- Export buttons -->
+    <div class="d-flex gap-2">
+      <a th:href="@{/customer/transactions/export/pdf(accountNumber=${selectedAccount != null ? selectedAccount.accountNumber : ''})}"
+         class="btn btn-sm btn-danger d-flex align-items-center gap-1"
+         title="Download PDF Statement">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </a>
+      <a th:href="@{/customer/transactions/export/csv(accountNumber=${selectedAccount != null ? selectedAccount.accountNumber : ''})}"
+         class="btn btn-sm btn-success d-flex align-items-center gap-1"
+         title="Download CSV Statement">
+        <i class="fas fa-file-csv"></i> Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Transactions table -->
+  <div class="data-table-card">
+    <div class="card-header-custom">
+      <h6><i class="fas fa-list-alt me-2 text-primary"></i>Transaction History
+        <span th:if="${selectedAccount != null}"
+              class="text-muted fw-normal ms-2"
+              style="font-size:.8rem;"
+              th:text="'— ' + ${selectedAccount.accountNumber}"></span>
+      </h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Txn ID</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Balance After</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${transactions}">
+            <td><code style="font-size:.75rem;" th:text="${t.transactionId}"></code></td>
+            <td><span style="font-size:.75rem;background:#dbeafe;color:#1e40af;padding:.2rem .6rem;border-radius:6px;font-weight:600;" th:text="${t.transactionType}"></span></td>
+            <td>
+              <span class="text-success fw-600" th:if="${t.transactionType.name() == 'DEPOSIT'}">+&#x20B9;<span th:text="${#numbers.formatDecimal(t.amount,0,'COMMA',2,'POINT')}"></span></span>
+              <span class="text-danger fw-600" th:unless="${t.transactionType.name() == 'DEPOSIT'}">-&#x20B9;<span th:text="${#numbers.formatDecimal(t.amount,0,'COMMA',2,'POINT')}"></span></span>
+            </td>
+            <td>&#x20B9;<span th:text="${t.balanceAfter != null ? #numbers.formatDecimal(t.balanceAfter,0,'COMMA',2,'POINT') : '-'}"></span></td>
+            <td>
+              <span class="badge-status badge-active"    th:if="${t.status.name() == 'SUCCESS'}">Success</span>
+              <span class="badge-status badge-pending"   th:if="${t.status.name() == 'PENDING'}">Pending</span>
+              <span class="badge-status badge-rejected"  th:if="${t.status.name() == 'FAILED'}">Failed</span>
+            </td>
+            <td style="font-size:.78rem;color:#64748b;" th:text="${#temporals.format(t.transactionDate,'dd MMM yyyy HH:mm')}"></td>
+            <td style="font-size:.8rem;" th:text="${t.remarks}"></td>
+          </tr>
+          <tr th:if="${transactions == null or transactions.empty}">
+            <td colspan="7" class="text-center py-4 text-muted">No transactions found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</th:block>
+</div>
+</body>
+</html>

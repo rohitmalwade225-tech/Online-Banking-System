@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head-resources}">
+</head>
+<body>
+<div th:replace="~{common/layout :: layout(~{::content}, 'My Accounts')}">
+<th:block th:fragment="content">
+<div class="row g-4">
+    <div th:each="acc : ${accounts}" class="col-md-6">
+        <div class="account-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;position:relative;z-index:1;">
+                <div>
+                    <div style="font-size:.75rem;opacity:.7;font-weight:500;text-transform:uppercase;letter-spacing:.8px;" th:text="${acc.accountType} + ' ACCOUNT'"></div>
+                    <div style="font-size:.82rem;font-family:monospace;opacity:.7;margin-top:.3rem;" th:text="${acc.accountNumber}"></div>
+                </div>
+                <span style="background:rgba(255,255,255,.2);padding:.25rem .8rem;border-radius:20px;font-size:.75rem;font-weight:600;" th:text="${acc.status}"></span>
+            </div>
+            <div style="position:relative;z-index:1;">
+                <div style="font-size:.72rem;opacity:.7;text-transform:uppercase;letter-spacing:.6px;">Current Balance</div>
+                <div style="font-size:2.2rem;font-weight:800;">&#x20B9;<span th:text="${#numbers.formatDecimal(acc.balance, 0, 'COMMA', 2, 'POINT')}"></span></div>
+                <hr style="border-color:rgba(255,255,255,.2);margin:1rem 0;"/>
+                <div class="d-flex justify-content-between" style="font-size:.78rem;opacity:.8;">
+                    <div>Branch: <strong th:text="${acc.branch != null ? acc.branch.branchName : '-'}"></strong></div>
+                    <div>IFSC: <strong th:text="${acc.branch != null ? acc.branch.ifscCode : '-'}"></strong></div>
+                </div>
+                <div style="font-size:.78rem;opacity:.7;margin-top:.4rem;">Opened: <span th:text="${#temporals.format(acc.openingDate,'dd MMM yyyy')}"></span></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12" th:if="${accounts == null or accounts.empty}">
+        <div class="data-table-card p-5 text-center">
+            <i class="fas fa-university text-muted" style="font-size:3rem;margin-bottom:1rem;"></i>
+            <h5 style="color:#64748b;">No Accounts Found</h5>
+            <p style="color:#94a3b8;font-size:.88rem;">Please visit your nearest branch to open an account.</p>
+        </div>
+    </div>
+</div>
+</th:block>
+</div>
+</body>
+</html>
